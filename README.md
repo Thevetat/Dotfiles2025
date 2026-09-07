@@ -24,6 +24,25 @@ On CachyOS, `CachyOS-Setup` owns the RGB font-rendering policy and deploys
 `~/.config/fontconfig/conf.d/10-cachyos-rgb.conf`. That generated host state is
 ignored here rather than duplicated as a portable dotfile.
 
+## Setup documentation
+
+- `~/.config/SETUP.md`: cross-platform development-machine replication runbook
+- `~/windows/README.md`: Windows, Windows Terminal, WSL/Pi clipboard, and komorebi setup
+- `~/scripts/README.md`: tracked utility scripts
+
+Because the repository uses `$HOME` as its work tree, its files are intentionally
+dispersed. Inspect the repository itself from any directory with:
+
+```bash
+dotfiles status --short --branch
+dotfiles ls-tree --name-only HEAD
+dotfiles ls-tree -r --name-only HEAD
+dotfiles show HEAD:windows/README.md
+```
+
+The configured remote is `git@github.com:Thevetat/Dotfiles2025.git`; a local
+`dotfiles fetch origin` gives the same tracked structure without browsing GitHub.
+
 ## Setup on a New Machine
 
 ### Initial Setup

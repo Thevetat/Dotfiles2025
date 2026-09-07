@@ -36,6 +36,41 @@ Set-JsonProperty $settings 'copyOnSelect' $true
 Set-JsonProperty $settings 'warning.confirmCloseAllTabs' $false
 Set-JsonProperty $settings 'theme' 'dark'
 
+# Windows Terminal consumes Ctrl+V itself, so Pi never receives the shortcut and
+# cannot inspect an image on the Windows clipboard. Forward Ctrl+V as input and
+# retain the terminal's ordinary text paste action on Ctrl+Shift+V.
+$piPasteActionId = 'User.PiClipboardPaste'
+$ctrlVInput = [string][char] 0x16
+$actions = @($settings.actions | Where-Object {
+    $_.id -ne $piPasteActionId -and !(
+        $_.command.action -eq 'sendInput' -and $_.command.input -eq $ctrlVInput
+    )
+})
+$actions += [pscustomobject][ordered]@{
+    command = [pscustomobject][ordered]@{
+        action = 'sendInput'
+        input = $ctrlVInput
+    }
+    id = $piPasteActionId
+}
+Set-JsonProperty $settings 'actions' $actions
+
+$keybindings = @($settings.keybindings | Where-Object {
+    $keys = @($_.keys)
+    $_.id -ne $piPasteActionId -and
+        $keys -notcontains 'ctrl+v' -and
+        $keys -notcontains 'ctrl+shift+v'
+})
+$keybindings += [pscustomobject][ordered]@{
+    id = $piPasteActionId
+    keys = 'ctrl+v'
+}
+$keybindings += [pscustomobject][ordered]@{
+    id = 'Terminal.PasteFromClipboard'
+    keys = 'ctrl+shift+v'
+}
+Set-JsonProperty $settings 'keybindings' $keybindings
+
 $font = [ordered]@{
     face = 'JetBrainsMono NF'
     size = 15

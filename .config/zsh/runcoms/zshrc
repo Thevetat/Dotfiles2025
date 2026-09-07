@@ -70,3 +70,6 @@ fi
 
 # Other startup scripts may mutate PATH; project Ruby still takes precedence.
 export PATH="$HOME/.rbenv/shims:$HOME/.rbenv/bin:$PATH"
+
+# opencode
+export PATH=/home/thevetat/.opencode/bin:$PATH

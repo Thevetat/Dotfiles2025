@@ -226,6 +226,17 @@ $dotfilesRoot = (Resolve-Path "$HOME\Dotfiles2025").Path
 & "$dotfilesRoot\windows\setup.ps1"
 ```
 
+`[windows/WSL]` From Ubuntu's bare-dotfiles work tree, configure Pi's side of
+Windows clipboard image paste:
+
+```bash
+~/windows/pi-wsl/setup.sh
+```
+
+Fully close and reopen Windows Terminal after its setup changes. In Pi,
+`Ctrl+V` then handles clipboard images or text; `Ctrl+Shift+V` remains Windows
+Terminal's ordinary paste action. See `~/windows/README.md` for the rationale.
+
 The generated `applications.json` and `komorebi.bar.json` files are local and
 ignored. AutoHotkey maps the Windows key to the same Super-key window and
 workspace controls used by the CachyOS Hyprland configuration.
