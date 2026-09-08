@@ -2,17 +2,28 @@
 # non-interactive shells when it is already installed.
 export NVM_DIR="$HOME/.nvm"
 if [ -s "$NVM_DIR/alias/default" ]; then
-  nvm_default="$(cat "$NVM_DIR/alias/default")"
-  if [ -s "$NVM_DIR/alias/$nvm_default" ]; then
-    nvm_default="$(cat "$NVM_DIR/alias/$nvm_default")"
-  fi
+  nvm_default="$(<"$NVM_DIR/alias/default")"
+  # Resolve chained aliases such as lts/* without loading all of nvm on every
+  # SSH command. The bound also prevents a cyclic alias from blocking startup.
+  for nvm_alias_depth in {1..10}; do
+    [[ -s "$NVM_DIR/alias/$nvm_default" ]] || break
+    nvm_default="$(<"$NVM_DIR/alias/$nvm_default")"
+  done
   case "$nvm_default" in
     v*) ;;
     *) nvm_default="v${nvm_default}" ;;
   esac
   if [ -d "$NVM_DIR/versions/node/$nvm_default/bin" ]; then
     export PATH="$NVM_DIR/versions/node/$nvm_default/bin:$PATH"
+  elif [[ $nvm_default == v<-> || $nvm_default == v<->.<-> ]]; then
+    # nvm alias default 22 means the newest installed 22.x, not a directory
+    # literally named v22. Herdr's SSH-started server needs Node for plugins.
+    nvm_default_bins=("$NVM_DIR"/versions/node/"$nvm_default".*/bin(NnOn))
+    if (( ${#nvm_default_bins} )); then
+      export PATH="${nvm_default_bins[1]}:$PATH"
+    fi
   fi
+  unset nvm_default nvm_alias_depth nvm_default_bins
 fi
 
 export PATH="$HOME/.cargo/bin:$PATH"

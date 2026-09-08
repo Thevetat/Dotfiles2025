@@ -1,0 +1,7 @@
+#!/bin/sh
+# Herdr client launcher: reuse normal SSH authentication/host settings without
+# trying to recreate the dev-port forwards owned by ordinary `ssh aether`.
+# The wrapper passes ordinary SSH commands in Herdr panes through unchanged.
+set -eu
+export PATH="$HOME/.local/libexec/herdr-ssh:$PATH"
+exec herdr "$@"

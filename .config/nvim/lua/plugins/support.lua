@@ -1,6 +1,13 @@
 return {
   {
     "christoomey/vim-tmux-navigator",
+    init = function()
+      -- Herdr's editor bridge owns navigation there; retain tmux defaults
+      -- everywhere else. config/keymaps.lua loads the bridge after LazyVim.
+      if vim.env.HERDR_ENV == "1" then
+        vim.g.tmux_navigator_no_mappings = 1
+      end
+    end,
   },
   {
     "LudoPinelli/comment-box.nvim",

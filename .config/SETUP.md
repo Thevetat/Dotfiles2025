@@ -152,6 +152,22 @@ chsh -s "$(command -v zsh)"
   git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 ```
 
+### Herdr alongside tmux (Linux/macOS; use WSL on Windows)
+
+After Node is available in the shell:
+
+```sh
+~/.local/bin/setup-herdr
+```
+
+This installs Herdr if missing, pins the reviewed Neovim navigation and pane
+layout plugins, and links the matching Neovim bridge. It does not replace tmux
+or change `Win+Enter`. Start `hd` from a plain terminal (`Win+Ctrl+Enter` on
+Windows); `herdr` in a new zsh uses the same SSH-safe launcher. See
+[`herdr/README.md`](herdr/README.md) for keybindings, saved SSH machines,
+clipboard behavior, persistence limits, and updates. Agent integrations are a
+separate optional setup step, not part of the navigation/layout plugin install.
+
 🛑 **STOP** — User must restart the shell (or open a new terminal) before
 continuing. Inside tmux later: `prefix + I` to install tmux plugins via TPM.
 

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Only hd's Herdr client transport gets forwarding disabled. Pane processes
+# inherit HERDR_ENV=1: leave their deliberate `ssh` commands unchanged.
+if [ "${HERDR_ENV:-}" = 1 ]; then
+  exec /usr/bin/ssh "$@"
+fi
+exec /usr/bin/ssh -o ClearAllForwardings=yes "$@"

@@ -54,11 +54,23 @@ vim.keymap.set("v", "<A-Down>", ":m '>+1<cr>gv=gv", { desc = "Move down" })
 
 vim.keymap.set("v", "<A-Up>", ":m '<-2<cr>gv=gv", { desc = "Move up" })
 
--- Window navigation (optional - uncomment if you want them)
-vim.keymap.set("n", "<C-h>", "<cmd> TmuxNavigateLeft<CR>", { desc = "Go to left window" })
-vim.keymap.set("n", "<C-j>", "<cmd> TmuxNavigateDown<CR>", { desc = "Go to lower window" })
-vim.keymap.set("n", "<C-k>", "<cmd> TmuxNavigateUp<CR>", { desc = "Go to upper window" })
-vim.keymap.set("n", "<C-l>", "<cmd> TmuxNavigateRight<CR>", { desc = "Go to right window" })
+-- Keep tmux navigation intact outside Herdr. setup-herdr links the editor
+-- half of the pinned upstream plugin here, so both halves use one revision.
+if vim.env.HERDR_ENV == "1" then
+  local bridge = vim.fn.expand("~/.local/share/herdr/editor/navigation.lua")
+  if vim.fn.filereadable(bridge) == 1 then
+    dofile(bridge)
+  else
+    vim.schedule(function()
+      vim.notify("Herdr navigation is not installed; run ~/.local/bin/setup-herdr", vim.log.levels.WARN)
+    end)
+  end
+else
+  vim.keymap.set("n", "<C-h>", "<cmd> TmuxNavigateLeft<CR>", { desc = "Go to left window" })
+  vim.keymap.set("n", "<C-j>", "<cmd> TmuxNavigateDown<CR>", { desc = "Go to lower window" })
+  vim.keymap.set("n", "<C-k>", "<cmd> TmuxNavigateUp<CR>", { desc = "Go to upper window" })
+  vim.keymap.set("n", "<C-l>", "<cmd> TmuxNavigateRight<CR>", { desc = "Go to right window" })
+end
 
 -- Window resizing (optional - uncomment if you want them)
 -- vim.keymap.set("n", "<C-Up>", "<cmd>resize +2<cr>", { desc = "Increase window height" })

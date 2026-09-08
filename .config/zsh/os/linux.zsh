@@ -36,7 +36,9 @@ if [[ -n $SSH_CONNECTION ]]; then
   export LC_ALL=en_US.UTF-8
   export TERM_PROGRAM="${TERM_PROGRAM:-tmux}"
 
-  if [ -z "$TMUX" ] && [ -t 0 ] && [ -t 1 ]; then
+  # Herdr owns these PTYs already; nested tmux would hide agents and intercept
+  # the same prefix. Keep ordinary interactive SSH auto-attaching to tmux.
+  if [[ -z $TMUX && ${HERDR_ENV:-} != 1 ]] && [ -t 0 ] && [ -t 1 ]; then
     if command -v tmux >/dev/null 2>&1; then
       exec tmux -u new -A -s main
     fi

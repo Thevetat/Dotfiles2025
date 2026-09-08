@@ -1,0 +1,153 @@
+# Herdr alongside tmux
+
+Herdr runs inside WSL on the Windows workstation and natively on aether.
+Windows Terminal remains the outer terminal. Tmux, its live sessions, the
+`tm`/`tdl` helpers, and `Win+Enter` are deliberately unchanged.
+
+## Launch
+
+- `Win+Ctrl+Enter` opens a plain Ubuntu terminal; run `hd` there.
+- In a new interactive zsh, `herdr` also calls the SSH-safe `hd` launcher.
+- `hd` attaches to the local default Herdr session and connects saved machines.
+- `hd --remote aether` opens only the remote session.
+- Detach with **Ctrl+Space, d**. Panes keep running. Run `hd` to return.
+- Do not launch inside tmux for normal use: both use Ctrl+Space. If temporarily
+  nested, press Ctrl+Space twice to send the prefix through the outer tmux.
+
+One server owns each machine's processes. Machine switching does not mix local
+and remote panes in a single tab. Use separate client windows to see both at
+once. Multiple clients may view different tabs independently; on the same tab,
+the last interacting client controls its terminal size.
+
+## Keys
+
+`P` means press **Ctrl+Space**, release, then press the following key.
+Uppercase letters mean Shift. Help (`P ?`) shows the complete active keymap.
+
+| Key | Action |
+| --- | --- |
+| `P n` | New tab (tmux window) |
+| `P s` or `P -` | Side-by-side split |
+| `P v` or `P \|` | Stacked split |
+| `Ctrl+h/j/k/l` | Navigate Neovim splits and Herdr panes seamlessly |
+| `P arrows` | Focus panes without editor awareness |
+| `P h/j/k/l` | Swap panes |
+| `P H/J/K/L` | Resize panes (Herdr's ratio-based increments) |
+| `P z` | Zoom/unzoom |
+| `P w` or `P x` | Close pane |
+| `P W` | Close tab |
+| `P r` | Rename tab |
+| `P 1–9` | Select tab |
+| `P Tab` / `P Shift+Tab` | Next / previous tab |
+| `P o` | Next pane |
+| `P ;` | Last pane (Herdr may cross tabs/workspaces) |
+| `P P` | Move live pane to a new tab |
+| `P e` | Equal-width columns — preserves your tmux binding |
+| `P E` | Equal-height rows — preserves your tmux binding |
+| `P t` | Tiled grid — preserves your tmux binding |
+| `P =` | Balance the existing arrangement without moving panes |
+| `P c` or `P [` | Copy mode |
+| `P Alt+e` | Open scrollback in `$EDITOR` |
+| `P Ctrl+l` | Send Ctrl+L to the application (does not erase scrollback) |
+| `P p` | Searchable session/workspace/tab navigator |
+| `P g` | Workspace navigation mode |
+| `P N` | New workspace |
+| `P Alt+w` | Rename workspace |
+| `P Alt+x` | Close workspace (confirmation enabled) |
+| `P Alt+1–9` | Select workspace |
+| `P b` | Toggle sidebar |
+| `P ,` | Settings |
+| `P R` | Reload config |
+| `P d` | Detach, leave processes running |
+
+**Layout caveat:** unzoom with `P z` before `e/E/t`. Wrangler rearranges live
+panes through a temporary tab, so a reshape can visibly shuffle. It never uses
+`layout.apply` to recreate processes. If recovery fails, its error names the
+staging tab containing the surviving panes. `P =` changes only ratios and does
+not require a staging tab. Equalization is manual, never automatic on split/close.
+
+**Copy-mode differences:** `v` selects, `y` copies, `/` and `?` search, and
+`n/N` repeat. Tmux's custom `f/F` search bindings are not carried over. Keyboard
+navigation inside Neovim uses normal mode, matching the upstream bridge.
+`Ctrl+h/j/k/l` intentionally take precedence over shell readline shortcuts.
+
+## Clipboard, appearance, and persistence
+
+- Tab bar stays on top; palette follows the terminal; no outer pane frames,
+  pane gaps, or scrollbar columns.
+- Mouse selections copy automatically. Windows Terminal text paste remains
+  `Ctrl+Shift+V`.
+- `Alt+V` transfers a Windows clipboard image through the WSL client into the
+  selected remote session. `Ctrl+V` remains available for Neovim block selection
+  and local Pi's own image-paste handling.
+- In-app notifications show background-agent activity. The agent list labels
+  machines, colors Local green / Aether blue, and sorts by priority.
+- Scrollback cap: **64 MiB per pane**, not a line count or total memory ceiling.
+- Saved pane screen history is **off**: terminal contents are not explicitly
+  persisted by Herdr's experimental history feature. Session metadata still
+  persists, and applications keep their own logs/history.
+- Detach preserves live processes. A server stop, WSL shutdown, or host reboot
+  does not. Layout restore is not arbitrary process restore. Native agent
+  conversation resume additionally requires that agent's official integration;
+  installing navigation/layout plugins does not install agent integrations.
+
+## Installation and plugins
+
+Run `~/.local/bin/setup-herdr` from a normal zsh on each host. It installs the
+reviewed stable 0.9.0 binary only if Herdr is missing, with release SHA-256
+verification. It leaves existing binaries and running sessions alone.
+
+The setup script pins these upstream plugins to reviewed commit hashes:
+
+- [vim-herdr-navigation](https://github.com/paulbkim-dev/vim-herdr-navigation)
+  (`79679da`): editor-aware navigation; Bash + jq.
+- [herdr-equalize-splits](https://github.com/markhuot/herdr-equalize-splits)
+  (`80aabe0`): same-layout balance; Node standard library.
+- [herdr-wrangler](https://github.com/jone/herdr-wrangler)
+  (`5dc8e77`): columns/rows/grid; Python standard library.
+
+They have no install-time builds, startup hooks, or automatic layout hooks.
+`setup-herdr` links the installed navigator's `editor/nvim.lua` into
+`~/.local/share/herdr/editor/navigation.lua`; Neovim loads it only inside Herdr.
+No second Lazy-managed checkout or lockfile change is needed. Tmux's Neovim
+plugin and mappings remain active outside Herdr.
+
+Plugins must exist on **both servers**. Remote actions run on the selected host,
+not on the client. Both hosts use the same config. Noninteractive zsh exposes
+the installed default Node version (including numeric aliases such as `22`) so
+a server started over SSH can run the Node plugin without an interactive shell.
+
+## Saved SSH machines
+
+On the WSL client:
+
+```sh
+hd machine add aether --label Aether
+hd machine list
+```
+
+Add only once; use the profile ID from `machine list` for rename/disable/remove.
+Profiles and SSH credentials are not synced through public dotfiles. Setup uses
+existing SSH authentication and requires approval if installation, authentication,
+or replacement of an incompatible server is needed. Never approve a server
+replacement without accounting for its running processes.
+
+`hd` prepends a private-to-the-process SSH wrapper directory to PATH. Herdr's
+SSH transport gets `ClearAllForwardings=yes`, avoiding collisions with your
+existing development-port tunnels. The wrapper delegates ordinary SSH commands
+inside Herdr panes (`HERDR_ENV=1`) unchanged. It does not edit `~/.ssh`, change
+Tailscale, or create/replace dev tunnels. Interactive `ssh aether` still enters
+tmux; the shell skips that automatic attachment inside Herdr panes.
+
+## Updates and rollback
+
+- Direct binary updates: `hd update`. Compatible running servers stay alive;
+  defer server restarts until their processes can stop. Do not enable
+  experimental `--handoff` automatically.
+- Plugins do not silently track HEAD. Review new revisions, update the pins in
+  `setup-herdr`, and rerun it on both hosts. Neovim's bridge follows the installed
+  plugin through the generated link.
+- Return to tmux at any time using the unchanged `Win+Enter` / `tm` workflow.
+- Detaching Herdr does not stop its agents; deliberately use `hd server stop`
+  only when you mean to terminate the local session's processes. Remote profile
+  removal disconnects the client without killing remote processes.

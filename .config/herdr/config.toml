@@ -1,98 +1,171 @@
 onboarding = false
-# Mirrors the Omarchy tmux config in config/tmux/tmux.conf
-# tmux session -> herdr workspace, tmux window -> herdr tab, tmux pane -> herdr pane
+# Shared WSL/Linux/macOS keymap: follows ~/.tmux.conf, not Omarchy defaults.
+# tmux session -> workspace; window -> tab; pane -> pane.
+# Install the pinned navigation/layout plugins with ~/.local/bin/setup-herdr.
 
 [theme]
-# Follow the host terminal's generated palette.
 name = "terminal"
-
 auto_switch = false
 
 [terminal]
-# Matches -c "#{pane_current_path}" on every split, window, and session
+default_shell = "zsh"
 new_cwd = "follow"
+
+[advanced]
+# 64 MiB retained scrollback per pane (bytes, not lines).
+scrollback_limit_bytes = 67108864
+
+[experimental]
+# Do not write pane contents, potentially including secrets, to disk.
+pane_history = false
 
 [keys]
 prefix = "ctrl+space"
-
-# Config and help
-reload_config = "prefix+q"
 help = "prefix+?"
+settings = "prefix+comma"
+reload_config = "prefix+shift+r"
 detach = "prefix+d"
 
-# Copy mode
-copy_mode = "prefix+["
+copy_mode = ["prefix+c", "prefix+["]
+edit_scrollback = "prefix+alt+e"
+# Preserve Ctrl+V for Neovim block selection; Windows Terminal text paste is
+# Ctrl+Shift+V. Alt+V bridges Windows clipboard images to the selected SSH host.
+remote_image_paste = "alt+v"
 
-# Panes
-split_horizontal = ["prefix+h", "alt+enter"]
-split_vertical = ["prefix+v", "alt+shift+enter"]
-close_pane = ["prefix+x", "alt+esc"]
+# Herdr names the divider; tmux names the split direction. Keep the actual
+# geometry of the tmux bindings: s/- side by side, v/| stacked.
+split_vertical = ["prefix+s", "prefix+minus"]
+split_horizontal = ["prefix+v", "prefix+|"]
+close_pane = ["prefix+w", "prefix+x"]
 zoom = "prefix+z"
 last_pane = "prefix+;"
 
-focus_pane_left = "ctrl+alt+left"
-focus_pane_down = "ctrl+alt+down"
-focus_pane_up = "ctrl+alt+up"
-focus_pane_right = "ctrl+alt+right"
-
-resize_mode = ["prefix+ctrl+left", "prefix+ctrl+down", "prefix+ctrl+up", "prefix+ctrl+right"]
-
-# Like resize-pane on C-M-S-arrows
-resize_pane_left = "ctrl+alt+shift+left"
-resize_pane_down = "ctrl+alt+shift+down"
-resize_pane_up = "ctrl+alt+shift+up"
-resize_pane_right = "ctrl+alt+shift+right"
-
-# No tmux equivalent; herdr's default prefix+shift+p is taken by previous session
+# Ctrl+h/j/k/l are handled by the editor-aware plugin below. Arrow alternatives
+# stay prefixed so application Alt+arrows and desktop shortcuts remain free.
+focus_pane_left = "prefix+left"
+focus_pane_down = "prefix+down"
+focus_pane_up = "prefix+up"
+focus_pane_right = "prefix+right"
+swap_pane_left = "prefix+h"
+swap_pane_down = "prefix+j"
+swap_pane_up = "prefix+k"
+swap_pane_right = "prefix+l"
+resize_pane_left = "prefix+shift+h"
+resize_pane_down = "prefix+shift+j"
+resize_pane_up = "prefix+shift+k"
+resize_pane_right = "prefix+shift+l"
+resize_mode = "prefix+alt+r"
 rename_pane = "prefix+shift+o"
 
-# Windows -> tabs
-new_tab = "prefix+c"
+new_tab = "prefix+n"
 rename_tab = "prefix+r"
-close_tab = "prefix+k"
-switch_tab = ["prefix+1..9", "alt+1..9"]
-previous_tab = ["prefix+p", "alt+left"]
-next_tab = ["prefix+n", "alt+right"]
+close_tab = "prefix+shift+w"
+switch_tab = "prefix+1..9"
+# Tab cycling has dedicated chords; n and p retain their custom tmux jobs.
+previous_tab = "prefix+shift+tab"
+next_tab = "prefix+tab"
+cycle_pane_next = "prefix+o"
+cycle_pane_previous = "prefix+alt+tab"
 
-# Like swap-window -t -1/+1 on M-S-Left/Right
-move_tab_previous = "alt+shift+left"
-move_tab_next = "alt+shift+right"
+# p replaces the tmux session/window tree with Herdr's searchable navigator.
+goto = "prefix+p"
+workspace_picker = "prefix+g"
+new_worktree = "prefix+alt+g"
+new_workspace = "prefix+shift+n"
+rename_workspace = "prefix+alt+w"
+close_workspace = "prefix+alt+x"
+switch_workspace = "prefix+alt+1..9"
+previous_workspace = "prefix+("
+next_workspace = "prefix+)"
+toggle_sidebar = "prefix+b"
+open_notification_target = "prefix+alt+o"
 
-# Sessions -> workspaces
-new_workspace = "prefix+shift+c"
-rename_workspace = "prefix+shift+r"
-close_workspace = "prefix+shift+k"
-previous_workspace = ["prefix+shift+p", "alt+up"]
-next_workspace = ["prefix+shift+n", "alt+down"]
+[[keys.command]]
+key = "ctrl+h"
+type = "plugin_action"
+command = "vim-herdr-navigation.left"
+description = "navigate left (Neovim/Herdr)"
+
+[[keys.command]]
+key = "ctrl+j"
+type = "plugin_action"
+command = "vim-herdr-navigation.down"
+description = "navigate down (Neovim/Herdr)"
+
+[[keys.command]]
+key = "ctrl+k"
+type = "plugin_action"
+command = "vim-herdr-navigation.up"
+description = "navigate up (Neovim/Herdr)"
+
+[[keys.command]]
+key = "ctrl+l"
+type = "plugin_action"
+command = "vim-herdr-navigation.right"
+description = "navigate right (Neovim/Herdr)"
+
+# Preserve the existing tmux layout mentality: e = columns, E = rows, t = grid.
+# Wrangler moves live panes through a temporary tab; unzoom before reshaping.
+[[keys.command]]
+key = "prefix+e"
+type = "plugin_action"
+command = "wrangler.columns"
+description = "equal-width columns (tmux e)"
+
+[[keys.command]]
+key = "prefix+shift+e"
+type = "plugin_action"
+command = "wrangler.rows"
+description = "equal-height rows (tmux E)"
+
+[[keys.command]]
+key = "prefix+t"
+type = "plugin_action"
+command = "wrangler.tiled"
+description = "tiled grid (tmux t)"
+
+# Additional non-rearranging equalizer: changes ratios, never moves panes.
+[[keys.command]]
+key = "prefix+="
+type = "plugin_action"
+command = "local.equalize-splits.equalize"
+description = "balance current layout"
+
+# Like tmux break-pane: keep the current process and move it into a new tab.
+[[keys.command]]
+key = "prefix+shift+p"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane move "$HERDR_ACTIVE_PANE_ID" --new-tab --focus'
+description = "move pane to new tab"
+
+# Ctrl+L is claimed by navigation; retain tmux's prefixed clear-screen escape.
+# This clears the application screen, not Herdr's retained scrollback.
+[[keys.command]]
+key = "prefix+ctrl+l"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane send-keys "$HERDR_ACTIVE_PANE_ID" ctrl+l'
+description = "send Ctrl+L to application"
 
 [ui]
 accent = "blue"
-
-# tmux drew single-line dividers between adjacent panes and no outer frame
+tab_bar_position = "top"
 pane_gaps = false
 pane_outer_borders = false
-
-# tmux had no scrollbar column beside its panes
 pane_scrollbars = false
-
-# kill-window and kill-session never asked
-confirm_close = false
-
-# automatic-rename gave windows a name without prompting
+confirm_close = true
 prompt_new_tab_name = false
-
-# set -g mouse on
 mouse_capture = true
-
-# status-right had the zoom flag followed by #h
+copy_on_select = true
 tab_bar_right = [{ type = "zoom" }, { type = "hostname" }]
-
-# set -g set-titles on / set -g set-titles-string '#h:#W', where tmux's #W was
-# the basename of the pane cwd. This is what Hyprland shows in the group bar,
-# and it resolves on the server so remote sessions name the remote host.
-window_title = "{hostname}: {workspace}"
-
+window_title = "{hostname}: {workspace} / {tab}"
 show_agent_labels_on_pane_borders = true
 agent_panel_sort = "priority"
+
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", { token = "machine", rules = [{ equals = "Local", fg = "#9ece6a" }, { equals = "Aether", fg = "#7aa2f7" }] }, "workspace", "tab"],
+  ["agent"],
+]
+
 [ui.toast]
-delivery = "system"
+delivery = "herdr"

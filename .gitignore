@@ -11,6 +11,12 @@
 .ssh/*
 .config/zsh/local/
 .config/ghostty/local.conf
+# Herdr runtime state, plugin checkouts, SSH machine profiles, and logs stay local.
+.config/herdr/*
+!.config/herdr/config.toml
+!.config/herdr/README.md
+.local/share/herdr/
+.local/state/herdr/
 .config/omarchy/plugins/thevetat.menu/
 .config/quickshell/quickchat/
 .local/bin/quickchat
