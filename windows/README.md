@@ -65,7 +65,7 @@ directly from this directory.
 - `Win+Shift+H/J/K/L`: move tiled windows
 - `Win+1-8`: focus a workspace
 - `Win+Shift+1-8`: move a window to a workspace
-- `Win+Enter`: Ubuntu with the main tmux session
+- `Win+Enter`: Ubuntu with Herdr's named `main` session (reattaches on each press)
 - `Win+Ctrl+Enter`: plain Ubuntu
 - `Win+S`: Windows Terminal quake window
 - `Win+Shift+O`: focus or launch Obsidian

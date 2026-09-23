@@ -104,14 +104,16 @@ type = "plugin_action"
 command = "vim-herdr-navigation.right"
 description = "navigate right (Neovim/Herdr)"
 
-# Preserve the existing tmux layout mentality: e = columns, E = rows, t = grid.
-# Wrangler moves live panes through a temporary tab; unzoom before reshaping.
+# Keep e as the normal pane equalizer. Unlike Wrangler's reshape actions, this
+# only changes split ratios and never moves live panes through a staging tab.
 [[keys.command]]
 key = "prefix+e"
 type = "plugin_action"
-command = "wrangler.columns"
-description = "equal-width columns (tmux e)"
+command = "local.equalize-splits.equalize"
+description = "balance current layout"
 
+# E and t retain the tmux-style force-rows and tiled reshape actions.
+# Wrangler moves live panes through a temporary tab; unzoom before reshaping.
 [[keys.command]]
 key = "prefix+shift+e"
 type = "plugin_action"
@@ -124,7 +126,7 @@ type = "plugin_action"
 command = "wrangler.tiled"
 description = "tiled grid (tmux t)"
 
-# Additional non-rearranging equalizer: changes ratios, never moves panes.
+# Conventional alias for the same non-rearranging equalizer.
 [[keys.command]]
 key = "prefix+="
 type = "plugin_action"

@@ -1,15 +1,21 @@
 # Herdr alongside tmux
 
 Herdr runs inside WSL on the Windows workstation and natively on aether.
-Windows Terminal remains the outer terminal. Tmux, its live sessions, the
-`tm`/`tdl` helpers, and `Win+Enter` are deliberately unchanged.
+Windows Terminal remains the outer terminal. `Super+Enter` now opens Herdr's
+named `main` session. Tmux, its live sessions, and the `tm`/`tdl` helpers remain
+available; nothing is automatically migrated or stopped.
 
 ## Launch
 
-- `Win+Ctrl+Enter` opens a plain Ubuntu terminal; run `hd` there.
+- `Super+Enter` (`Win+Enter` on Windows) creates or attaches to local session
+  `main`. Every press opens another client window, not another server/session.
+- `Win+Ctrl+Enter` opens a plain Ubuntu terminal; run `hd` for the same `main`.
 - In a new interactive zsh, `herdr` also calls the SSH-safe `hd` launcher.
-- `hd` attaches to the local default Herdr session and connects saved machines.
-- `hd --remote aether` opens only the remote session.
+- `hd --session main` explicitly attaches to `main`; saved machines connect too.
+- `hd --session other-name` creates/attaches to a separate named session.
+- `hd --session default` opens the original default session, if you used it.
+- `hd --remote aether` still opens aether's default session; the saved Aether
+  profile is unchanged. Naming the local session does not move remote work.
 - Detach with **Ctrl+Space, d**. Panes keep running. Run `hd` to return.
 - Do not launch inside tmux for normal use: both use Ctrl+Space. If temporarily
   nested, press Ctrl+Space twice to send the prefix through the outer tmux.
@@ -42,10 +48,10 @@ Uppercase letters mean Shift. Help (`P ?`) shows the complete active keymap.
 | `P o` | Next pane |
 | `P ;` | Last pane (Herdr may cross tabs/workspaces) |
 | `P P` | Move live pane to a new tab |
-| `P e` | Equal-width columns — preserves your tmux binding |
+| `P e` | Balance the existing arrangement without moving panes |
 | `P E` | Equal-height rows — preserves your tmux binding |
 | `P t` | Tiled grid — preserves your tmux binding |
-| `P =` | Balance the existing arrangement without moving panes |
+| `P =` | Same non-rearranging balance action as `P e` |
 | `P c` or `P [` | Copy mode |
 | `P Alt+e` | Open scrollback in `$EDITOR` |
 | `P Ctrl+l` | Send Ctrl+L to the application (does not erase scrollback) |
@@ -60,11 +66,13 @@ Uppercase letters mean Shift. Help (`P ?`) shows the complete active keymap.
 | `P R` | Reload config |
 | `P d` | Detach, leave processes running |
 
-**Layout caveat:** unzoom with `P z` before `e/E/t`. Wrangler rearranges live
+**Layout caveat:** unzoom with `P z` before `E/t`. Wrangler rearranges live
 panes through a temporary tab, so a reshape can visibly shuffle. It never uses
 `layout.apply` to recreate processes. If recovery fails, its error names the
-staging tab containing the surviving panes. `P =` changes only ratios and does
-not require a staging tab. Equalization is manual, never automatic on split/close.
+staging tab containing the surviving panes. `P e` and `P =` change only ratios
+and do not require a staging tab. Normal equalization is manual; the Pi
+subagent extension also invokes it automatically after its own pane splits and
+closes.
 
 **Copy-mode differences:** `v` selects, `y` copies, `/` and `?` search, and
 `n/N` repeat. Tmux's custom `f/F` search bindings are not carried over. Keyboard
@@ -147,7 +155,10 @@ tmux; the shell skips that automatic attachment inside Herdr panes.
 - Plugins do not silently track HEAD. Review new revisions, update the pins in
   `setup-herdr`, and rerun it on both hosts. Neovim's bridge follows the installed
   plugin through the generated link.
-- Return to tmux at any time using the unchanged `Win+Enter` / `tm` workflow.
-- Detaching Herdr does not stop its agents; deliberately use `hd server stop`
-  only when you mean to terminate the local session's processes. Remote profile
-  removal disconnects the client without killing remote processes.
+- Return to tmux with `tm` from a plain terminal (`Win+Ctrl+Enter`). Existing
+  tmux sessions are untouched; `Super+Enter` is now the Herdr launcher.
+- Detaching Herdr does not stop its agents. Use `hd session stop main` only when
+  you mean to terminate that session's processes. Explicit CLI commands keep
+  normal Herdr targeting (inherited session inside a pane, default outside);
+  use `hd --session main <command>` when targeting main from an outside shell.
+  Remote profile removal disconnects the client without killing remote processes.

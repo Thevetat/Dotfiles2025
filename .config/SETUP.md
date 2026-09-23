@@ -161,9 +161,10 @@ After Node is available in the shell:
 ```
 
 This installs Herdr if missing, pins the reviewed Neovim navigation and pane
-layout plugins, and links the matching Neovim bridge. It does not replace tmux
-or change `Win+Enter`. Start `hd` from a plain terminal (`Win+Ctrl+Enter` on
-Windows); `herdr` in a new zsh uses the same SSH-safe launcher. See
+layout plugins, and links the matching Neovim bridge. Tmux remains installed.
+`Win+Enter` opens Herdr's named `main` session via `launch-main-terminal`.
+Alternatively, start `hd` from a plain terminal (`Win+Ctrl+Enter` on Windows);
+`herdr` in a new zsh uses the same SSH-safe launcher and session. See
 [`herdr/README.md`](herdr/README.md) for keybindings, saved SSH machines,
 clipboard behavior, persistence limits, and updates. Agent integrations are a
 separate optional setup step, not part of the navigation/layout plugin install.
