@@ -1,19 +1,18 @@
 #!/usr/bin/env sh
 
-yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
-sudo yabai --load-sa
+yabai -m signal --add event=dock_did_restart action="sudo -n /opt/homebrew/bin/yabai --load-sa && bash $HOME/.config/yabai/create-spaces.sh"
+sudo -n /opt/homebrew/bin/yabai --load-sa
 
 yabai -m signal --add event=window_focused action="sketchybar --trigger window_focus"
-yabai -m signal --add event=display_added action="sleep 2 && $HOME/.config/yabai/create_spaces.sh"
-yabai -m signal --add event=display_removed action="sleep 1 && $HOME/.config/yabai/create_spaces.sh"
+yabai -m signal --add event=display_added action="sleep 2 && bash $HOME/.config/yabai/create-spaces.sh"
+yabai -m signal --add event=display_removed action="sleep 2 && bash $HOME/.config/yabai/create-spaces.sh"
+yabai -m signal --add event=display_moved action="sleep 2 && bash $HOME/.config/yabai/create-spaces.sh"
 yabai -m signal --add event=window_created action="sketchybar --trigger windows_on_spaces"
 yabai -m signal --add event=window_destroyed action="sketchybar --trigger windows_on_spaces"
 
 # Ghostty tab workaround - force re-layout when tabs are created/destroyed
 yabai -m signal --add app='^Ghostty$' event=window_created action='yabai -m space --layout bsp'
 yabai -m signal --add app='^Ghostty$' event=window_destroyed action='yabai -m space --layout bsp'
-
-$HOME/.config/yabai/create_spaces.sh
 
 # global settings
 yabai -m config \
@@ -56,12 +55,10 @@ yabai -m rule --add label="About This Mac" app="System Information" title="About
 yabai -m rule --add label="Select file to save to" app="^Inkscape$" title="Select file to save to" manage=off
 
 yabai -m rule --add app="^Arc$" manage=on
-yabai -m rule --add app="^Arc$" space=1
-yabai -m rule --add app="^Spotify$" space=8
-yabai -m rule --add app="^Discord$" space=7
 
 # Assign apps to specific spaces
 
 yabai -m config layout bsp
+bash "$HOME/.config/yabai/create-spaces.sh"
 
 echo "yabai configuration loaded.."

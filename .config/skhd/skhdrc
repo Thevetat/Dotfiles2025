@@ -1,9 +1,9 @@
-.define focus_space : yabai -m space --focus $(yabai -m query --displays --display | jq '.spaces[{{1}}]')
+.define focus_space : space=$(yabai -m query --spaces --display | jq -er '[.[] | select(."is-native-fullscreen" == false)] | sort_by(.index) | .[{{1}}].index') && yabai -m space --focus "$space"
 .define yabai_focus : yabai -m window --focus {{1}} || yabai -m display --focus {{1}}
 .define yabai_toggle : yabai -m window --toggle {{1}}; sketchybar --trigger window_focus
 .define yabai_warp_edge : yabai -m window --warp {{1}} || $(yabai -m window --display {{1}} && yabai -m display --focus {{1}} && yabai -m window --warp {{2}}) || yabai -m window --move rel:{{3}}:{{4}}
 .define yabai_warp_cardinal : yabai -m window --warp {{1}} || $(yabai -m window --display {{1}} && yabai -m display --focus {{1}}) || yabai -m window --move rel:{{2}}:{{3}}
-.define move_space : SPACES=($(yabai -m query --displays --display | jq '.spaces[]')) && [[ -n $SPACES[{{1}}] ]] && yabai -m window --space $SPACES[{{1}}]
+.define move_space : space=$(yabai -m query --spaces --display | jq -er '[.[] | select(."is-native-fullscreen" == false)] | sort_by(.index) | .[{{1}} - 1].index') && yabai -m window --space "$space"
 .define move_space_rel : yabai -m window --space {{1}} && yabai -m space --focus {{1}}
 .define yabai_resize : yabai -m window --resize {{1}} || yabai -m window --resize {{2}}
 .define yabai_border : yabai -m config window_border {{1}}
@@ -17,7 +17,6 @@ lalt - 1 : @focus_space("0")
 lalt - 2 : @focus_space("1")
 lalt - 3 : @focus_space("2")
 lalt - 4 : @focus_space("3")
-lalt - 5 : @focus_space("4")
 
 # Window Navigation (through display borders): lalt - {j, k, l, ö}
 lalt - h    : @yabai_focus("west")
@@ -49,7 +48,6 @@ shift + lalt - 1 : @move_space("1")
 shift + lalt - 2 : @move_space("2")
 shift + lalt - 3 : @move_space("3")
 shift + lalt - 4 : @move_space("4")
-shift + lalt - 5 : @move_space("5")
 
 shift + lalt - p : @move_space_rel("prev")
 shift + lalt - n : @move_space_rel("next")
@@ -100,4 +98,4 @@ shift + lalt - r : sketchybar --remove '/.*/' && sh -c 'export CONFIG_DIR=$HOME/
 lalt - t : open -na /Applications/Ghostty.app
 
 # Run Create Spaces / Organize Desktop
-shift + lalt - t : $HOME/.config/yabai/create_spaces.sh
+shift + lalt - t : bash $HOME/.config/yabai/create-spaces.sh
