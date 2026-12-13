@@ -65,7 +65,7 @@ ctrl + lalt - l : @yabai_resize("right:100:0", "left:100:0")
 
 # Equalize size of windows: ctrl + lalt - e
 ctrl + lalt - e : yabai -m space --balance
-ctrl + shift - e : yabai -m space --balance
+ctrl + shift - e : bash "$HOME/.config/yabai/balance-space.sh"
 ctrl + shift - s : @toggle_split_ratio
 
 # Make window zoom to fullscreen
