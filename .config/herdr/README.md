@@ -1,22 +1,19 @@
 # Herdr alongside tmux
 
-Herdr runs inside WSL on the Windows workstation and natively on aether.
-Windows Terminal remains the outer terminal. `Super+Enter` now opens Herdr's
-named `main` session. Tmux, its live sessions, and the `tm`/`tdl` helpers remain
-available; nothing is automatically migrated or stopped.
+Herdr runs natively on macOS and Aether and inside WSL on Windows.
+Tmux, its live sessions, and the `tm`/`tdl` helpers remain available.
 
 ## Launch
 
-- `Super+Enter` (`Win+Enter` on Windows) creates or attaches to local session
-  `main`. Every press opens another client window, not another server/session.
-- `Win+Ctrl+Enter` opens a plain Ubuntu terminal; run `hd` for the same `main`.
-- In a new interactive zsh, `herdr` also calls the SSH-safe `hd` launcher.
-- `hd --session main` explicitly attaches to `main`; saved machines connect too.
-- `hd --session other-name` creates/attaches to a separate named session.
-- `hd --session default` opens the original default session, if you used it.
-- `hd --remote aether` still opens aether's default session; the saved Aether
-  profile is unchanged. Naming the local session does not move remote work.
-- Detach with **Ctrl+Space, d**. Panes keep running. Run `hd` to return.
+- From a plain terminal, `hd` creates or attaches to this machine's `default`
+  session. In interactive zsh, `herdr` uses the same SSH-safe launcher.
+- Detach with **Ctrl+Space, d** or close the terminal. Run `hd` to return to
+  `default` with your panes still running.
+- `hd --session main` returns to the separate `main` session. `Super+Enter`
+  on Hyprland and `Win+Enter` on Windows explicitly select `main`.
+- `Win+Ctrl+Enter` opens a plain Ubuntu terminal.
+- `hd --session other-name` creates or attaches to another named session.
+- `hd --remote aether` opens Aether's `default` session, not the local one.
 - Do not launch inside tmux for normal use: both use Ctrl+Space. If temporarily
   nested, press Ctrl+Space twice to send the prefix through the outer tmux.
 
@@ -144,8 +141,8 @@ replacement without accounting for its running processes.
 SSH transport gets `ClearAllForwardings=yes`, avoiding collisions with your
 existing development-port tunnels. The wrapper delegates ordinary SSH commands
 inside Herdr panes (`HERDR_ENV=1`) unchanged. It does not edit `~/.ssh`, change
-Tailscale, or create/replace dev tunnels. Interactive `ssh aether` still enters
-tmux; the shell skips that automatic attachment inside Herdr panes.
+Tailscale, or create/replace dev tunnels. Aether's local interactive SSH hook
+attaches to `default` and skips automatic attachment inside Herdr panes.
 
 ## Updates and rollback
 

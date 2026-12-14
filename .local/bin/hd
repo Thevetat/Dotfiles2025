@@ -4,9 +4,7 @@
 # The wrapper passes ordinary SSH commands in Herdr panes through unchanged.
 set -eu
 export PATH="$HOME/.local/libexec/herdr-ssh:$HOME/.local/bin:$PATH"
-# Plain hd/herdr returns to the same named session as Super+Enter. Explicit
-# commands and --remote keep their normal targeting; never retarget aether.
 if [ "$#" -eq 0 ] && [ -z "${HERDR_SESSION:-}" ]; then
-  set -- --session main
+  set -- --session default
 fi
 exec herdr "$@"
