@@ -6,3 +6,6 @@ fi
 
 # rbenv is lazy-loaded from ~/.config/zsh/scripts/rbenv-lazy-load.zsh.
 export PATH="$HOME/.rbenv/shims:$HOME/.rbenv/bin:$PATH"
+if [[ "$OSTYPE" == darwin* ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi

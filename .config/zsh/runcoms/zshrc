@@ -73,3 +73,6 @@ export PATH="$HOME/.rbenv/shims:$HOME/.rbenv/bin:$PATH"
 
 # opencode
 export PATH=/home/thevetat/.opencode/bin:$PATH
+if [[ "$OSTYPE" == darwin* ]]; then
+  export PATH="$HOME/.local/bin:$PATH"
+fi
