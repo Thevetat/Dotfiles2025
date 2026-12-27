@@ -21,37 +21,30 @@ For Pi running inside WSL, also run this from Ubuntu after the dotfiles checkout
 ~/windows/pi-wsl/setup.sh
 ```
 
-Fully close and reopen Windows Terminal after either terminal-input setup changes.
+## Clipboard in Windows Terminal
 
-## Pi image paste in WSL
+- **Ctrl+V** and **Ctrl+Shift+V** paste text from Windows, including into
+  Herdr and across SSH. Neither asks the program in a pane to read a clipboard.
+- Drag to copy in Herdr. Fullscreen Pi handles its own selections; the WSL Herdr
+  shell sets `PI_CLIPBOARD_OSC52=1` to send them to the foreground terminal too.
+  If the clipboard doesn't change, **Shift+drag** over
+  visible text to select in Windows Terminal instead. Copy on select is enabled.
+  Zoom the pane first if the selection would cross splits.
+- **Ctrl+Alt+V** sends a literal Ctrl+V to the app. Use it after Win+Shift+S
+  for images in local Pi, or for Neovim block selection. This is not a way
+  to send a local clipboard image over ordinary SSH.
+- When connecting from a Mac, use **Cmd+V** in the Mac terminal for text.
+  Windows Terminal's bindings don't apply to that connection.
 
-Windows Terminal normally consumes `Ctrl+V` itself. That can paste terminal text,
-but it cannot transfer a clipboard image to Pi. Pi's Windows/WSL fallback is
-`Alt+V`, which is not reliable in every Windows Terminal input path.
-
-The reproducible fix has two parts:
-
-1. `windows/windows-terminal/setup.ps1` forwards `Ctrl+V` to the terminal
-   application and moves Windows Terminal's ordinary paste action to
-   `Ctrl+Shift+V`.
-2. `windows/pi-wsl/setup.sh` merges this Pi keybinding into
-   `~/.pi/agent/keybindings.json`:
-
-   ```json
-   {
-     "app.clipboard.pasteImage": ["ctrl+v", "alt+v"]
-   }
-   ```
-
-After setup, use `Win+Shift+S` and then `Ctrl+V` in Pi. This configuration does
-not patch Pi's installed package and therefore survives Pi updates. The Pi
-keybinding is harmless on native Linux; the Windows Terminal mapping applies
-only to Windows Terminal.
+The terminal setup owns the physical shortcuts. The Pi setup still registers
+`ctrl+v` and `alt+v` for `app.clipboard.pasteImage`. Pi reads the pane host's
+clipboard, which can differ from the desktop's in a long-lived WSL session.
+The Windows komorebi script also grabs physical Alt+V for window placement.
 
 ## Layout
 
 - `komorebi/komorebi.ahk`: Super-key bindings backed by komorebi
-- `windows-terminal/setup.ps1`: Ubuntu default, Tokyo Night Storm, and Pi-compatible `Ctrl+V`
+- `windows-terminal/setup.ps1`: Ubuntu default, Tokyo Night Storm, and clipboard shortcuts
 - `pi-wsl/setup.sh`: merge Pi clipboard keybindings inside WSL
 - `setup.ps1`: idempotent Windows bootstrap
 

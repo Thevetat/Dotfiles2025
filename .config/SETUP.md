@@ -250,9 +250,9 @@ Windows clipboard image paste:
 ~/windows/pi-wsl/setup.sh
 ```
 
-Fully close and reopen Windows Terminal after its setup changes. In Pi,
-`Ctrl+V` then handles clipboard images or text; `Ctrl+Shift+V` remains Windows
-Terminal's ordinary paste action. See `~/windows/README.md` for the rationale.
+In Windows Terminal, `Ctrl+V` and `Ctrl+Shift+V` paste text from Windows.
+`Ctrl+Alt+V` sends literal Ctrl+V for Pi images and Neovim block selection.
+See `~/windows/README.md` for the rationale.
 
 The generated `applications.json` and `komorebi.bar.json` files are local and
 ignored. AutoHotkey maps the Windows key to the same Super-key window and

@@ -36,9 +36,8 @@ Set-JsonProperty $settings 'copyOnSelect' $true
 Set-JsonProperty $settings 'warning.confirmCloseAllTabs' $false
 Set-JsonProperty $settings 'theme' 'dark'
 
-# Windows Terminal consumes Ctrl+V itself, so Pi never receives the shortcut and
-# cannot inspect an image on the Windows clipboard. Forward Ctrl+V as input and
-# retain the terminal's ordinary text paste action on Ctrl+Shift+V.
+# Paste text from the keyboard owner's clipboard, not the pane host's.
+# Ctrl+Alt+V sends a literal Ctrl+V for Pi images and Neovim block selection.
 $piPasteActionId = 'User.PiClipboardPaste'
 $ctrlVInput = [string][char] 0x16
 $actions = @($settings.actions | Where-Object {
@@ -58,11 +57,16 @@ Set-JsonProperty $settings 'actions' $actions
 $keybindings = @($settings.keybindings | Where-Object {
     $keys = @($_.keys)
     $_.id -ne $piPasteActionId -and
+        $keys -notcontains 'ctrl+alt+v' -and
         $keys -notcontains 'ctrl+v' -and
         $keys -notcontains 'ctrl+shift+v'
 })
 $keybindings += [pscustomobject][ordered]@{
     id = $piPasteActionId
+    keys = 'ctrl+alt+v'
+}
+$keybindings += [pscustomobject][ordered]@{
+    id = 'Terminal.PasteFromClipboard'
     keys = 'ctrl+v'
 }
 $keybindings += [pscustomobject][ordered]@{

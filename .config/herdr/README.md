@@ -80,11 +80,18 @@ navigation inside Neovim uses normal mode, matching the upstream bridge.
 
 - Tab bar stays on top; palette follows the terminal; no outer pane frames,
   pane gaps, or scrollbar columns.
-- Mouse selections copy automatically. Windows Terminal text paste remains
-  `Ctrl+Shift+V`.
-- `Alt+V` transfers a Windows clipboard image through the WSL client into the
-  selected remote session. `Ctrl+V` remains available for Neovim block selection
-  and local Pi's own image-paste handling.
+- Fullscreen Pi handles its own drags. In WSL Herdr, zsh sets
+  `PI_CLIPBOARD_OSC52=1` so Pi also sends copied text to the foreground terminal
+  instead of relying on WSLg to sync it. This is additive: Pi still writes to
+  the WSL clipboard. Launch Pi from a new shell after changing this setting.
+- Herdr mouse selections and copy-mode yanks on WSL ask the outer terminal to copy
+  via OSC 52. The toast isn't an acknowledgement from the desktop. For visible
+  text in Windows Terminal, Shift+drag bypasses Herdr and copies on release.
+- Paste text with `Ctrl+V` or `Ctrl+Shift+V` in Windows Terminal, or `Cmd+V`
+  from a Mac over SSH. Each uses the clipboard at the keyboard, not the pane's.
+- Windows Terminal sends literal Ctrl+V on `Ctrl+Alt+V` for Neovim block selection
+  and local Pi image paste. Herdr's remote image shortcut `Alt+V` is separate;
+  the Windows komorebi hotkeys intercept it when active.
 - In-app notifications show background-agent activity. The agent list labels
   machines, colors Local green / Aether blue, and sorts by priority.
 - Scrollback cap: **64 MiB per pane**, not a line count or total memory ceiling.

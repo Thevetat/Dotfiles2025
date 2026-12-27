@@ -32,5 +32,5 @@ NODE
 cat <<'EOF'
 Pi is ready for Windows clipboard images in WSL.
 Fully close and reopen Windows Terminal after running windows/windows-terminal/setup.ps1.
-Use Ctrl+V in Pi; use Ctrl+Shift+V for Windows Terminal's ordinary paste action.
+Use Ctrl+V or Ctrl+Shift+V for text; use Ctrl+Alt+V for images in local Pi.
 EOF

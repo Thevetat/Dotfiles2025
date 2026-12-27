@@ -30,5 +30,11 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="/usr/local/go/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
+# Pi fullscreen selections otherwise stop at WSLg, even if Windows never
+# receives them. Also forward copies to Herdr's active terminal (local or SSH).
+if [[ ${HERDR_ENV:-} == 1 && -n ${WSL_DISTRO_NAME:-} ]]; then
+  export PI_CLIPBOARD_OSC52="${PI_CLIPBOARD_OSC52:-1}"
+fi
+
 # Keep project Ruby ahead of the system Ruby in non-interactive shells.
 export PATH="$HOME/.rbenv/shims:$HOME/.rbenv/bin:$PATH"

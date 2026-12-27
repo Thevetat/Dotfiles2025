@@ -28,8 +28,8 @@ detach = "prefix+d"
 
 copy_mode = ["prefix+c", "prefix+["]
 edit_scrollback = "prefix+alt+e"
-# Preserve Ctrl+V for Neovim block selection; Windows Terminal text paste is
-# Ctrl+Shift+V. Alt+V bridges Windows clipboard images to the selected SSH host.
+# Windows Terminal pastes text on Ctrl+V or Ctrl+Shift+V; Ctrl+Alt+V sends
+# literal Ctrl+V. Alt+V is the Herdr remote image bridge when not grabbed by the OS.
 remote_image_paste = "alt+v"
 
 # Herdr names the divider; tmux names the split direction. Keep the actual
