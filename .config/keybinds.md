@@ -127,6 +127,7 @@
 - `Win+F` - Toggle monocle
 - `Win+Alt+F` - Toggle maximize
 - `Win+E` - Retile and equalize windows
+- `Ctrl+Shift+E` or `Win+Ctrl+E` - Clear ghost tiles by restarting Komorebi with clean state and retiling
 - `Ctrl+Alt+G` - Toggle workspace and container gaps
 - `Ctrl+Alt+B` - Disable borders
 - `Shift+Ctrl+Alt+B` - Enable borders

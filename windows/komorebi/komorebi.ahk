@@ -11,13 +11,23 @@ Komorebic(command) {
 RunPowerShellScript(scriptName) {
     configHome := EnvGet("KOMOREBI_CONFIG_HOME")
     if configHome = ""
-        configHome := A_UserProfile "\.config\komorebi"
+        configHome := EnvGet("USERPROFILE") "\.config\komorebi"
+
+    scriptPath := configHome "\" scriptName
+    if !FileExist(scriptPath)
+        scriptPath := A_ScriptDir "\..\..\.config\komorebi\" scriptName
 
     command := Format(
         "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"{}`"",
-        configHome "\" scriptName
+        scriptPath
     )
-    RunWait(command, , "Hide")
+    return RunWait(command, , "Hide")
+}
+
+RepairGhostTiles() {
+    exitCode := RunPowerShellScript("repair-ghost-tiles.ps1")
+    ToolTip(exitCode = 0 ? "Komorebi ghost tiles cleared" : "Komorebi repair failed")
+    SetTimer(() => ToolTip(), -2000)
 }
 
 RunWsl(command := "") {
@@ -149,6 +159,8 @@ $#x::Send("^x")
 ^!k::Komorebic("resize-edge up increase")
 ^!l::Komorebic("resize-edge right increase")
 ^!e::Komorebic("retile")
+^+e::RepairGhostTiles()
+#^e::RepairGhostTiles()
 ^!g::RunPowerShellScript("toggle-gaps.ps1")
 ^!b::Komorebic("border disable")
 ^!+b::Komorebic("border enable")

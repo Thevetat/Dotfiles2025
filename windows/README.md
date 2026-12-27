@@ -62,6 +62,7 @@ directly from this directory.
 - `Win+Ctrl+Enter`: plain Ubuntu
 - `Win+S`: Windows Terminal quake window
 - `Win+Shift+O`: focus or launch Obsidian
+- `Ctrl+Shift+E` or `Win+Ctrl+E`: snapshot state, restart Komorebi cleanly, and retile
 - `Win+Space`: Raycast, intentionally not intercepted by AutoHotkey
 
 `DisableLockWorkstation=1` frees `Win+L` for focus-right. This disables all
