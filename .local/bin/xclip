@@ -18,6 +18,10 @@ for arg in "$@"; do
   esac
 done
 
+if [[ ${HERDR_ENV:-} == 1 && -n ${WSL_DISTRO_NAME:-} && -x /usr/bin/python3 ]]; then
+  exec /usr/bin/python3 -I "$HOME/.local/libexec/herdr-copy.py" xclip "$@"
+fi
+
 if [[ -n "$SSH_CONNECTION$SSH_TTY" ]]; then
   exec osc52-copy
 fi

@@ -52,8 +52,30 @@ vim.opt.mousescroll = "ver:1,hor:6"
 -- Always use system clipboard integration
 vim.opt.clipboard = "unnamedplus"
 
--- For SSH sessions, ensure OSC 52 works if available
-if vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
+-- Detached clipboard jobs can't write to the pane's tty. Send + yanks via
+-- Neovim's UI and keep the local copy for p. Never wait for an OSC 52 read.
+if vim.env.HERDR_ENV == "1" and vim.env.WSL_DISTRO_NAME and vim.env.WAYLAND_DISPLAY
+  and vim.fn.executable("/usr/bin/wl-copy") == 1 and vim.fn.executable("wl-paste") == 1 then
+  local send = require("vim.ui.clipboard.osc52").copy("+")
+  vim.g.clipboard = {
+    name = "Herdr + WSLg",
+    copy = {
+      ["+"] = function(lines)
+        local text = table.concat(lines, "\n")
+        vim.fn.system({ "/usr/bin/wl-copy", "--type", "text/plain" }, text)
+        if #text <= 75000 and vim.env.HERDR_CLIPBOARD_LOCAL ~= "1" then
+          send(lines)
+        end
+      end,
+      ["*"] = { "/usr/bin/wl-copy", "--primary", "--type", "text/plain" },
+    },
+    paste = {
+      ["+"] = { "wl-paste", "--no-newline" },
+      ["*"] = { "wl-paste", "--no-newline", "--primary" },
+    },
+    cache_enabled = 0,
+  }
+elseif vim.env.SSH_TTY or vim.env.SSH_CONNECTION then
   vim.g.clipboard = "osc52"
 end
 

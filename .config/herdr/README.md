@@ -80,6 +80,16 @@ navigation inside Neovim uses normal mode, matching the upstream bridge.
 
 - Tab bar stays on top; palette follows the terminal; no outer pane frames,
   pane gaps, or scrollbar columns.
+- In WSL Herdr, the `wl-copy`, `xclip`, `xsel` and `pbcopy` wrappers mirror
+  ordinary UTF-8 clipboard writes to the foreground terminal via OSC 52.
+  `~/.local/libexec/herdr-copy.py` uses Python 3 and the native clipboard
+  tools. Reads, explicit image transfers, primary selections, detached jobs
+  and payloads above 75,000 bytes stay local. Use `/usr/bin/wl-copy` for
+  local-only data. With multiple clients, interact in the intended client
+  before copying; OSC 52 does not identify the desk that initiated a command.
+- Neovim mirrors `+` yanks via its own UI; `p` still reads WSLg. Restart the
+  editor to pick up the provider. Fullscreen apps such as AGY can handle their
+  own mouse drags; the wrappers only apply if an app calls those tools.
 - Fullscreen Pi handles its own drags. In WSL Herdr, zsh sets
   `PI_CLIPBOARD_OSC52=1` so Pi also sends copied text to the foreground terminal
   instead of relying on WSLg to sync it. This is additive: Pi still writes to

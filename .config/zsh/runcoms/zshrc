@@ -31,6 +31,12 @@ if [ -d ~/.config/zsh/local ]; then
   done
 fi
 
+# A WSL clip.exe alias bypasses Herdr and can target a stale Windows session.
+# Keep other personal aliases and ordinary WSL shells untouched.
+if [[ ${HERDR_ENV:-} == 1 && -n ${WSL_DISTRO_NAME:-} && ${aliases[pbcopy]:-} == clip.exe ]]; then
+  unalias pbcopy
+fi
+
 if [ -f ~/.env ]; then
   set -o allexport
   source ~/.env

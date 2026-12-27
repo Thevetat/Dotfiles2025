@@ -169,7 +169,8 @@ function npass() {
   local secret="$(openssl rand -base64 "$bytes")"
 
   pass insert -fm "$entry" <<<"$secret" || return $?
-  if printf '%s' "$secret" | _copy_clipboard; then
+  # Don't also forward generated secrets to another attached Herdr client.
+  if printf '%s' "$secret" | HERDR_CLIPBOARD_LOCAL=1 _copy_clipboard; then
     echo "Stored secret at '$entry' (copied to clipboard):"
   else
     echo "Stored secret at '$entry' (clipboard unavailable):"
