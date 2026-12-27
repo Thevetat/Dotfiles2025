@@ -30,6 +30,18 @@ export PATH="$HOME/.cargo/bin:$PATH"
 export PATH="/usr/local/go/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 
+# A running Linux Herdr server can inherit /proc/self/exe's " (deleted)"
+# suffix after an upgrade. Use the replacement CLI, not a different session.
+if [[ ${HERDR_ENV:-} == 1 && ${HERDR_BIN_PATH:-} == /*' (deleted)' && ! -e $HERDR_BIN_PATH ]]; then
+  herdr_replacement=${HERDR_BIN_PATH%' (deleted)'}
+  if [[ -f $herdr_replacement && -x $herdr_replacement ]]; then
+    export HERDR_BIN_PATH=$herdr_replacement
+  else
+    unset HERDR_BIN_PATH  # Allow clients to resolve herdr from PATH.
+  fi
+  unset herdr_replacement
+fi
+
 # Pi fullscreen selections otherwise stop at WSLg, even if Windows never
 # receives them. Also forward copies to Herdr's active terminal (local or SSH).
 if [[ ${HERDR_ENV:-} == 1 && -n ${WSL_DISTRO_NAME:-} ]]; then

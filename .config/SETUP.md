@@ -250,8 +250,9 @@ Windows clipboard image paste:
 ~/windows/pi-wsl/setup.sh
 ```
 
-In Windows Terminal, `Ctrl+V` and `Ctrl+Shift+V` paste text from Windows.
-`Ctrl+Alt+V` sends literal Ctrl+V for Pi images and Neovim block selection.
+In Windows Terminal, `Ctrl+V` pastes text or hands an image-only screenshot to
+local Pi/AGY in WSL Herdr via AutoHotkey. `Ctrl+Shift+V` pastes text and
+`Ctrl+Alt+V` sends literal Ctrl+V without the image handoff.
 See `~/windows/README.md` for the rationale.
 
 The generated `applications.json` and `komorebi.bar.json` files are local and

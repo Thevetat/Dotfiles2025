@@ -32,5 +32,6 @@ NODE
 cat <<'EOF'
 Pi is ready for Windows clipboard images in WSL.
 Fully close and reopen Windows Terminal after running windows/windows-terminal/setup.ps1.
-Use Ctrl+V or Ctrl+Shift+V for text; use Ctrl+Alt+V for images in local Pi.
+With komorebi AutoHotkey active, Ctrl+V pastes text or screenshots in local Pi.
+Ctrl+Shift+V pastes text; Ctrl+Alt+V sends literal Ctrl+V without the screenshot bridge.
 EOF

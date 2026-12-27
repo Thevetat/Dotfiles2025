@@ -23,23 +23,30 @@ For Pi running inside WSL, also run this from Ubuntu after the dotfiles checkout
 
 ## Clipboard in Windows Terminal
 
-- **Ctrl+V** and **Ctrl+Shift+V** paste text from Windows, including into
-  Herdr and across SSH. Neither asks the program in a pane to read a clipboard.
+- **Ctrl+V** pastes text as usual. After **Win+Shift+S**, the komorebi AutoHotkey
+  script offers the image to Ubuntu and sends **Ctrl+Alt+V** to the focused
+  Windows Terminal window. Use this in local Pi or AGY inside Herdr. In other
+  terminal apps this sends literal Ctrl+V. Text and copied files take priority.
+- **Ctrl+Shift+V** always uses Windows Terminal's text paste, including over SSH.
 - Drag to copy in Herdr. Fullscreen Pi handles its own selections; the WSL Herdr
   shell sets `PI_CLIPBOARD_OSC52=1` to send them to the foreground terminal too.
   If the clipboard doesn't change, **Shift+drag** over
   visible text to select in Windows Terminal instead. Copy on select is enabled.
   Zoom the pane first if the selection would cross splits.
-- **Ctrl+Alt+V** sends a literal Ctrl+V to the app. Use it after Win+Shift+S
-  for images in local Pi, or for Neovim block selection. This is not a way
-  to send a local clipboard image over ordinary SSH.
+- **Ctrl+Alt+V** sends literal Ctrl+V without the image handoff, e.g. for
+  Neovim block selection. Neither shortcut forwards an image over ordinary SSH.
 - When connecting from a Mac, use **Cmd+V** in the Mac terminal for text.
   Windows Terminal's bindings don't apply to that connection.
 
-The terminal setup owns the physical shortcuts. The Pi setup still registers
-`ctrl+v` and `alt+v` for `app.clipboard.pasteImage`. Pi reads the pane host's
-clipboard, which can differ from the desktop's in a long-lived WSL session.
-The Windows komorebi script also grabs physical Alt+V for window placement.
+A long-lived Herdr server can inherit a Windows service clipboard instead of the
+interactive desktop's. The hotkey starts `~/.local/libexec/herdr-paste.py` via
+`wsl.exe` on that desktop. It offers one PNG in memory for up to five seconds via
+`/run/user/$UID/herdr-snip.sock`. The next matching `~/.local/bin/wl-paste` image
+read in the same user's WSL Herdr environment consumes it. This is per user, not
+per pane. No shared clipboard is overwritten. The helper requires Ubuntu's Python 3,
+`wl-clipboard`, the WSL dotfiles checkout on PATH before `/usr/bin`, and an active
+user runtime directory. Reload the desktop script with **Alt+O** after changes.
+Pi binds `ctrl+v` and `alt+v`; physical Alt+V belongs to komorebi.
 
 ## Layout
 

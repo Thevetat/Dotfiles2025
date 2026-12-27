@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Only override image discovery/reads during an explicit local screenshot paste.
+if [[ ${HERDR_ENV:-} == 1 && -n ${WSL_DISTRO_NAME:-} && -S /run/user/$UID/herdr-snip.sock ]]; then
+  case " $* " in
+    ' --list-types '|' -l ') printf 'image/png\n'; exit 0 ;;
+    *' --type image/png '*|*' --type=image/png '*|*' -t image/png '*)
+      exec /usr/bin/python3 -I "$HOME/.local/libexec/herdr-paste.py" receive ;;
+  esac
+fi
+exec /usr/bin/wl-paste "$@"

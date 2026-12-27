@@ -135,6 +135,33 @@ InsertNewWindow(direction) {
 #+o::FocusOrRun("Obsidian.exe", EnvGet("LOCALAPPDATA") "\Programs\Obsidian\Obsidian.exe")
 #+e::FocusOrRun("Proton Mail.exe", EnvGet("LOCALAPPDATA") "\proton_mail\Proton Mail.exe")
 
+; Ask the terminal app (Pi, AGY) to paste screenshots. Leave text and files
+; to Windows Terminal, even if the source also provided a bitmap preview.
+HasClipboardScreenshot() {
+    return DllCall("IsClipboardFormatAvailable", "UInt", 8)     ; CF_DIB
+        && !DllCall("IsClipboardFormatAvailable", "UInt", 13)  ; CF_UNICODETEXT
+        && !DllCall("IsClipboardFormatAvailable", "UInt", 15)  ; CF_HDROP
+}
+
+PasteTerminalScreenshot() {
+    target := WinExist("A")
+    ; Start in the interactive desktop, not the potentially SSH-owned Herdr server.
+    command := "wsl.exe -d Ubuntu --cd ~ --exec /usr/bin/python3 -I .local/libexec/herdr-paste.py offer"
+    try status := RunWait(command, , "Hide")
+    catch
+        status := 1
+    if status != 0 || !WinActive("ahk_id " target) {
+        ToolTip("Screenshot not sent. Check the WSL paste helper and terminal focus.")
+        SetTimer(() => ToolTip(), -2500)
+        return
+    }
+    Send("^!v")
+}
+
+#HotIf WinActive("ahk_exe WindowsTerminal.exe") && HasClipboardScreenshot()
+$^v::PasteTerminalScreenshot()
+#HotIf
+
 ; Universal clipboard. Terminal copy and paste avoid colliding with SIGINT.
 $#c::Send(IsTerminal() ? "^{Insert}" : "^c")
 $#v::Send(IsTerminal() ? "+{Insert}" : "^v")

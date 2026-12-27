@@ -14,6 +14,10 @@ Tmux, its live sessions, and the `tm`/`tdl` helpers remain available.
 - `Win+Ctrl+Enter` opens a plain Ubuntu terminal.
 - `hd --session other-name` creates or attaches to another named session.
 - `hd --remote aether` opens Aether's `default` session, not the local one.
+- After a Linux Herdr upgrade, a live server may pass `HERDR_BIN_PATH` ending
+  in ` (deleted)` to new panes. `~/.zshenv` repairs that CLI path without
+  changing the session or socket. In older shells, source `~/.zshenv` before
+  relaunching Pi so the subagent launcher inherits the corrected path.
 - Do not launch inside tmux for normal use: both use Ctrl+Space. If temporarily
   nested, press Ctrl+Space twice to send the prefix through the outer tmux.
 
@@ -99,8 +103,10 @@ navigation inside Neovim uses normal mode, matching the upstream bridge.
   text in Windows Terminal, Shift+drag bypasses Herdr and copies on release.
 - Paste text with `Ctrl+V` or `Ctrl+Shift+V` in Windows Terminal, or `Cmd+V`
   from a Mac over SSH. Each uses the clipboard at the keyboard, not the pane's.
-- Windows Terminal sends literal Ctrl+V on `Ctrl+Alt+V` for Neovim block selection
-  and local Pi image paste. Herdr's remote image shortcut `Alt+V` is separate;
+- After `Win+Shift+S`, press `Ctrl+V` for screenshots in local Pi or AGY. The
+  komorebi AutoHotkey script offers the PNG to WSL for one read and then sends
+  `Ctrl+Alt+V` to Windows Terminal. See `~/windows/README.md` for the handoff.
+  Herdr's remote image shortcut `Alt+V` is separate;
   the Windows komorebi hotkeys intercept it when active.
 - In-app notifications show background-agent activity. The agent list labels
   machines, colors Local green / Aether blue, and sorts by priority.
