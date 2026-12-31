@@ -1,6 +1,6 @@
 # Herdr alongside tmux
 
-Herdr runs natively on macOS and Aether and inside WSL on Windows.
+Herdr runs natively on macOS and inside WSL on Windows.
 Tmux, its live sessions, and the `tm`/`tdl` helpers remain available.
 
 ## Launch
@@ -13,7 +13,7 @@ Tmux, its live sessions, and the `tm`/`tdl` helpers remain available.
   on Hyprland and `Win+Enter` on Windows explicitly select `main`.
 - `Win+Ctrl+Enter` opens a plain Ubuntu terminal.
 - `hd --session other-name` creates or attaches to another named session.
-- `hd --remote aether` opens Aether's `default` session, not the local one.
+- `hd --remote pro` opens the Mac's `default` session, not the local one.
 - After a Linux Herdr upgrade, a live server may pass `HERDR_BIN_PATH` ending
   in ` (deleted)` to new panes. `~/.zshenv` repairs that CLI path without
   changing the session or socket. In older shells, source `~/.zshenv` before
@@ -109,7 +109,7 @@ navigation inside Neovim uses normal mode, matching the upstream bridge.
   Herdr's remote image shortcut `Alt+V` is separate;
   the Windows komorebi hotkeys intercept it when active.
 - In-app notifications show background-agent activity. The agent list labels
-  machines, colors Local green / Aether blue, and sorts by priority.
+  machines, colors Local green / Pro blue, and sorts by priority.
 - Scrollback cap: **64 MiB per pane**, not a line count or total memory ceiling.
 - Saved pane screen history is **off**: terminal contents are not explicitly
   persisted by Herdr's experimental history feature. Session metadata still
@@ -150,7 +150,7 @@ a server started over SSH can run the Node plugin without an interactive shell.
 On the WSL client:
 
 ```sh
-hd machine add aether --label Aether
+hd machine add pro --label Pro
 hd machine list
 ```
 
@@ -164,8 +164,8 @@ replacement without accounting for its running processes.
 SSH transport gets `ClearAllForwardings=yes`, avoiding collisions with your
 existing development-port tunnels. The wrapper delegates ordinary SSH commands
 inside Herdr panes (`HERDR_ENV=1`) unchanged. It does not edit `~/.ssh`, change
-Tailscale, or create/replace dev tunnels. Aether's local interactive SSH hook
-attaches to `default` and skips automatic attachment inside Herdr panes.
+Tailscale, or create/replace dev tunnels. Keep application port forwards separate
+from the Herdr connection so that reconnecting a workspace cannot claim them.
 
 ## Updates and rollback
 

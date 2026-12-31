@@ -165,7 +165,7 @@ agent_panel_sort = "priority"
 
 [ui.sidebar.agents]
 rows = [
-  ["state_icon", { token = "machine", rules = [{ equals = "Local", fg = "#9ece6a" }, { equals = "Aether", fg = "#7aa2f7" }] }, "workspace", "tab"],
+  ["state_icon", { token = "machine", rules = [{ equals = "Local", fg = "#9ece6a" }, { equals = "Pro", fg = "#7aa2f7" }] }, "workspace", "tab"],
   ["agent"],
 ]
 
